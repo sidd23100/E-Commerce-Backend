@@ -1,0 +1,1 @@
+export default DB_NAME = E-Commerce
