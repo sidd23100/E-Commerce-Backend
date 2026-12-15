@@ -10,7 +10,7 @@ const userRegisterService = async (userData) => {
         throw new appError(400, "account already created..")
     }
 
-    const freshUser = await User.create({
+    const newUser = await User.create({
         name,
         email,
         password,
@@ -18,11 +18,7 @@ const userRegisterService = async (userData) => {
         address
     })
 
-    return {
-        name,
-        email,
-        phone
-    }
+    return newUser
 }
 
 const userloginService = async (userDetails) => {
@@ -41,17 +37,31 @@ const userloginService = async (userDetails) => {
         throw new appError(401, 'incorrect password')
     }
 
-    const loggedInUser = {
-        token: user.generateAccessToken(),
+    return {
         user: {
             _id: user.id,
             email: user.email,
             role: user.role,
-        }
+        },
+        token: user.generateAccessToken()
     }
-
-    return { loggedInUser }
 
 }
 
-export { userRegisterService, userloginService }
+const passwordChangedService = async(userId, userDetails) => {
+    console.log('password changed service hit')
+    const { password, newPassword } = userDetails
+
+    const existedUser = await User.findOne({ _id : userId })
+
+    if(!existedUser){
+        throw new appError(404, 'user not found..')
+    }
+
+    console.log('user found while changinf the password')
+
+    return await existedUser.changePassword(password, newPassword)
+    
+}
+
+export { userRegisterService, userloginService, passwordChangedService }

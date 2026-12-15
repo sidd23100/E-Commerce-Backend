@@ -1,0 +1,32 @@
+import jwt from 'jsonwebtoken'
+import { appError } from '../utils/appError.js'
+
+const verifyJWT = async(req, res, next) => {
+
+    try{
+        const token = req.headers.authorization
+
+        if(!token || !token.startsWith('Bearer ')){
+            throw new appError(404, 'pls logged in first..')
+        }
+
+        const jwtToken = token.split(' ')[1]
+        console.log(`jwt token format : ${jwtToken} and type of token ${typeof jwtToken}`)
+
+        const decodedToken = await jwt.verify(jwtToken, process.env.JWT_KEY)
+        console.log("authentication successful")
+        if(!decodedToken){
+            console.log('authentication failed')
+        }
+        req.user = decodedToken
+
+        next()
+    }
+    catch(e){
+        console.log(e)
+        next(new appError(401, 'JWT verification failed or token expired'))
+    }
+
+}
+
+export { verifyJWT }

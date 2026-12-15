@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import { appError } from '../utils/appError.js'
 
 const userSchema = new mongoose.Schema(
     {
@@ -59,6 +60,19 @@ userSchema.pre('save', async function () {
 
 userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password)
+}
+
+userSchema.methods.changePassword = async function(password, newPassword){
+   const isCorrect = await this.isPasswordCorrect(password)
+
+   if(!isCorrect){
+    throw new appError(401, 'password incorrect')
+   }
+
+   this.password = newPassword
+
+   return await this.save()
+
 }
 
 userSchema.methods.generateAccessToken = function () {
