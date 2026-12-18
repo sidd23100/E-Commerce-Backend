@@ -1,24 +1,27 @@
+import { Address } from "../Model/user.address.model.js"
 import { User } from "../Model/user.model.js"
 import { appError } from "../utils/appError.js"
 
 const userRegisterService = async (userData) => {
-    const { name, email, password, phone, address } = userData
 
-    const existedUser = await User.findOne({ email })
+        const { name, email, password, phone, address } = userData
 
-    if (existedUser) {
-        throw new appError(400, "account already created..")
-    }
+        const existedUser = await User.findOne({ email })
 
-    const newUser = await User.create({
-        name,
-        email,
-        password,
-        phone,
-        address
-    })
+        if (existedUser) {
+            throw new appError(400, "account already created..")
+        }
 
-    return newUser
+        const newUser = await User.create({
+            name,
+            email,
+            password,
+            phone,
+            address
+        })
+
+        return newUser
+
 }
 
 const userloginService = async (userDetails) => {
@@ -48,20 +51,43 @@ const userloginService = async (userDetails) => {
 
 }
 
-const passwordChangedService = async(userId, userDetails) => {
-    console.log('password changed service hit')
+const passwordChangedService = async (userId, userDetails) => {
+
     const { password, newPassword } = userDetails
 
-    const existedUser = await User.findOne({ _id : userId })
+    const existedUser = await User.findOne({ _id: userId })
 
-    if(!existedUser){
+    if (!existedUser) {
         throw new appError(404, 'user not found..')
     }
 
-    console.log('user found while changinf the password')
-
     return await existedUser.changePassword(password, newPassword)
-    
+
 }
 
-export { userRegisterService, userloginService, passwordChangedService }
+// const forgotPasswordService = async(userDetails) => {
+
+// }
+
+
+const userAddressRegisterService = async (userAddress, userId) => {
+    
+        const { addressType, recipientName, phone, houseNo, line1, city, state, postalCode, country, user } = userAddress
+
+        const newAddress = await Address.create({
+            addressType,
+            recipientName,
+            phone,
+            houseNo,
+            line1,
+            city,
+            state,
+            postalCode,
+            country,
+            user : userId
+        })
+
+        return newAddress
+    
+}
+export { userRegisterService, userloginService, passwordChangedService, userAddressRegisterService }
