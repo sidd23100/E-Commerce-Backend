@@ -38,8 +38,8 @@ const addressSchema = new mongoose.Schema({
     },
     country: {
         type: String,
-        enum: ["India"],
-        required: [true, 'Country is required']
+        default : ["India", 'service avilable only in India'],
+        // required: [true, 'Country is required']
     },
     user: {
         type: Schema.Types.ObjectId,

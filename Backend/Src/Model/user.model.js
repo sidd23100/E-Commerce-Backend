@@ -78,13 +78,13 @@ userSchema.methods.changePassword = async function(password, newPassword){
 userSchema.methods.generateAccessToken = function () {
     return jwt.sign(
         {
-            _id : this.id,
+            _id : this._id,
             email: this.email,
             role: this.role
         },
         process.env.JWT_KEY,
         {
-            expiresIn: 60
+            expiresIn: 60 * 5
         }
     )
 }

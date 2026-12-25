@@ -1,4 +1,5 @@
-import { passwordChangedService, userAddressRegisterService, userloginService, userRegisterService } from "../Services/user.service.js"
+import { Address } from "../Model/user.address.model.js"
+import { deleteUserAddressService, passwordChangedService, updateUserAddressService, userAddressRegisterService, userloginService, userRegisterService } from "../Services/user.service.js"
 import { appResponse } from "../utils/appResponse.js"
 import { asyncHandler } from "../utils/asyncHandler.js"
 
@@ -24,7 +25,7 @@ const userloginController = asyncHandler(async(req, res) => {
 const changePasswordController = asyncHandler(async(req, res) => {
     // console.log(`Email : ${req.user.email} Id : ${req.user._id} role : ${req.user.role}`)
     const user = {
-        _id : req.user.id,
+        _id : req.user._id,
         email : req.user.email,
         role : req.user.role
     }
@@ -48,14 +49,41 @@ const userAddressRegisterController = asyncHandler(async(req, res) => {
     )
 })
 
-// const allUserAddresses = asyncHandler(async(req, res) => {
-// 1. Frontend: Sends the JWT in the Authorization header.
-// 2. Authentication Middleware: Verifies the JWT using the secret key.
-// 3. Middleware: Extracts userId from the JWT payload and attaches it to req.user.
-// 4. Controller/Service: Uses req.user._id to query MongoDB.
-// 5. MongoDB: Returns records belonging to that user.
-// 6. Backend: Sends the data back to the frontend.
+const allUserAddresses = asyncHandler(async(req, res) => {
 
-// })
+    const addresses = await Address.find({user : req.user._id})
+    // console.log('address', addresses)
+    if(addresses.length === 0){
+        return res.status(404).json(
+            new appResponse(404, 'no address found')
+        )
+    }
 
-export { userRegisterController, userloginController, changePasswordController, userAddressRegisterController}
+    res.status(200).json(
+        new appResponse(200, 'fetched successfully', addresses)
+    )
+})
+
+const updateUserAddress = asyncHandler(async(req, res) => {
+    const { addressId } = req.params
+    const { userId } = req.user._id
+    const updatedAddress = await updateUserAddressService(req.body, addressId, userId)
+
+    res.status(200).json(
+        new appResponse(200, 'Address Updated Successfully.', updatedAddress)
+    )
+})
+
+const deleteUserAddress = asyncHandler(async(req, res) => {
+
+    const { addressId } = req.params
+    const { userId } = req.user._id
+
+    const deletedAddress = await deleteUserAddressService(addressId, userId)
+
+    res.status(200).json(
+        new appResponse(200, 'address deleted', deletedAddress)
+    )
+})
+ 
+export { userRegisterController, userloginController, changePasswordController, userAddressRegisterController, allUserAddresses, updateUserAddress, deleteUserAddress}

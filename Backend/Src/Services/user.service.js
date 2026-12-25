@@ -72,7 +72,7 @@ const passwordChangedService = async (userId, userDetails) => {
 
 const userAddressRegisterService = async (userAddress, userId) => {
     
-        const { addressType, recipientName, phone, houseNo, line1, city, state, postalCode, country, user } = userAddress
+        const { addressType, recipientName, phone, houseNo, line1, city, state, postalCode, country } = userAddress
 
         const newAddress = await Address.create({
             addressType,
@@ -88,6 +88,54 @@ const userAddressRegisterService = async (userAddress, userId) => {
         })
 
         return newAddress
-    
 }
-export { userRegisterService, userloginService, passwordChangedService, userAddressRegisterService }
+
+
+const updateUserAddressService = async(userAddress, addressId, userId) => {
+
+      const { addressType, recipientName, phone, houseNo, line1, city, state, postalCode } = userAddress
+
+      const updatedAddress = await Address.findOneAndUpdate(
+        { 
+            _id : addressId,
+            user : userId
+        },
+        {$set: {
+            addressType,
+            recipientName,
+            phone,
+            houseNo,
+            line1,
+            city,
+            state,
+            postalCode
+        }},
+        {
+            runValidators : true,
+            returnDocument : 'after',
+        }
+    )
+
+    if(!updatedAddress){
+        throw new appError(404, 'address not found')
+    }
+
+    return updatedAddress
+}
+
+const deleteUserAddressService = async(addressId, userId) => {
+    const deletedAddress = await Address.findOneAndDelete(
+        {
+            _id : addressId,
+            user : userId
+        }
+    )
+
+    if(!deletedAddress){
+        throw new appError(404, 'address not found')
+    }
+
+    return deletedAddress
+}
+
+export { userRegisterService, userloginService, passwordChangedService, userAddressRegisterService, updateUserAddressService, deleteUserAddressService }

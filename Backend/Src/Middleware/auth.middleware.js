@@ -33,4 +33,13 @@ const verifyJWT = async(req, res, next) => {
 
 }
 
-export { verifyJWT }
+const accessRoleBased = (...role) => {
+    return (req, res, next) => {
+        if(!role.includes(req.user.role)){
+            throw new appError(403, 'you have not permission to access this..')
+        }
+        next()
+    }
+}
+
+export { verifyJWT, accessRoleBased }
