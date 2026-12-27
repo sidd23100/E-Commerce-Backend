@@ -16,8 +16,7 @@ const userSchema = new mongoose.Schema(
             match: [
                 /^[a-zA-Z0-9.%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                 'enter valid email'
-            ],
-            index: true
+            ]
         },
         password: {
             type: String,
@@ -32,8 +31,7 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, 'password must be required'],
             unique: [true, 'phone already existed'],
-            maxLength: [13, 'please check the number again'],
-            index: true
+            maxLength: [13, 'please check the number again']
         },
         role: {
             type: String,
@@ -84,7 +82,7 @@ userSchema.methods.generateAccessToken = function () {
         },
         process.env.JWT_KEY,
         {
-            expiresIn: 60 * 5
+            expiresIn: 60 * 60 
         }
     )
 }

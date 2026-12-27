@@ -10,7 +10,7 @@ export { app }
 
 
 import { router } from './Routes/routes.js'
-// import { errorMiddleware } from './Middleware/error.middleware.js'
+import { errorMiddleware } from './Middleware/error.middleware.js'
 
 // app.get('/test', (req, res)=> {
 //     res.status(200).json(
@@ -20,4 +20,4 @@ import { router } from './Routes/routes.js'
 
 app.use('/api/v1', router)
 
-// app.use(errorMiddleware)
+app.use(errorMiddleware)

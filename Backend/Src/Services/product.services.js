@@ -3,12 +3,13 @@ import { Product } from "../Model/Product/product.model.js"
 import { ProductType } from "../Model/Product/type.model.js"
 import { appError } from "../utils/appError.js"
 
+// ==================   Product Service Starts ================== //
 const addProductService = async(productDetails) => {
 
     const { name, description, image, size, colors, price, stockQuantity, category, type } = productDetails
 
-    const productCategory = await ProductCategory.findOne({ name : category })
-    const productType = await ProductType.findOne({ name : type })
+    const productCategory = await ProductCategory.findOne({ name : { '$eq' : category } })
+    const productType = await ProductType.findOne({ name : { '$eq' : type }})
 
     if(!productCategory){
         throw new appError(400, 'category not found')
@@ -39,10 +40,16 @@ const addProductService = async(productDetails) => {
     return newProduct
 }
 
+// ========================= Product Service  Ends ================== //
+
+
+
+// =========================Product Categories Service  Ends ================== //
+
 const addProductCategoryService = async(categoryDetails) => {
     const { name, isActive } = categoryDetails
 
-    const existedCategory = await ProductCategory.findOne({ name : name })
+    const existedCategory = await ProductCategory.findOne({ name : {'$eq' : name } })
 
     if(existedCategory){
         throw new appError(400, 'category already existed', existedCategory)
@@ -52,16 +59,67 @@ const addProductCategoryService = async(categoryDetails) => {
         {
             name,
             isActive
-        }
+        },
     )
 
     return productCategory
 }
 
+const allProductCategories = async() => {
+    const categories = await ProductCategory.find()
+
+    if(categories.length === 0){
+        throw new appError(404, 'Categories not found..')
+    }
+
+    return categories
+}
+
+const updateProductCategoryService = async(categoryDetails, categoryId) => {
+    const { name, isActive } = categoryDetails
+
+    const category = await ProductCategory.findOneAndUpdate(
+        { _id : { '$eq' : categoryId} },
+        {
+            $set : {
+                name,
+                isActive
+            }
+        },
+        {
+            runValidator : true,
+            returnDocument : "after"
+        }
+    )
+
+    if(!category){
+        throw new appError(404, 'category not found')
+    }
+
+}
+
+const deleteProductCategoriesService = async(categoryId) => {
+    const category = await ProductCategory.findOneAndDelete(
+        {_id : { '$eq' : categoryId}}
+    )
+
+    if(!category){
+        throw new appError(404, "Category not found")
+    }
+
+    return category
+}
+
+// ========================= Product Categories Service  Ends ================== //
+
+
+// ========================= Product Types Service  Ends ================== //
+
+
 const addProductTypeService = async(typeDetails) => {
     const { name, isActive } = typeDetails
 
-    const existedType = await ProductType.findOne({ name : name })
+    const existedType = await ProductType.findOne({ name : {'$eq' : name } })
 
     if(existedType){
         throw new appError(400, 'type already existed', existedType)
@@ -74,4 +132,55 @@ const addProductTypeService = async(typeDetails) => {
 
     return productType
 }
-export { addProductService, addProductCategoryService, addProductTypeService }
+
+const allProductTypesServices = async() => {
+
+    const types = await ProductType.find()
+
+    if(types.length === 0){
+        throw new appError(404, 'No product type found')
+    }
+
+    return types
+}
+
+const updateProductTypeService = async(typeDetails, typeId) => {
+
+    const { name, isActive } = typeDetails
+
+    const prodductType = await ProductType.findOneAndupdate(
+        { _id : { '$eq' : typeId } },
+        { 
+            $set : {
+                name,
+                isActive
+            }
+        },
+        {
+            runValidator : true,
+            returnDocument : "after"
+        }
+    )
+
+    if(!productType){
+        throw new appError(404, 'Product Type not found')
+    }
+}
+
+const deleteProductTypeService = async(typeId) => {
+    const productType = await ProductType.findOneAndDelete(
+        { _id : { '$eq' : typeId }  }
+    )
+
+    if(!productType){
+        throw new appError(404, 'Product type not found')
+    }
+
+    return productType
+}
+
+
+
+// ========================= Product Types Service  Ends ================== //
+
+export { addProductService, addProductCategoryService, allProductTypesServices, updateProductCategoryService, deleteProductCategoriesService, addProductTypeService,allProductTypesServices, updateProductTypeService, deleteProductTypeService  }

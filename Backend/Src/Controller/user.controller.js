@@ -66,8 +66,9 @@ const allUserAddresses = asyncHandler(async(req, res) => {
 
 const updateUserAddress = asyncHandler(async(req, res) => {
     const { addressId } = req.params
-    const { userId } = req.user._id
-    const updatedAddress = await updateUserAddressService(req.body, addressId, userId)
+    console.log(addressId)
+    console.log(req.user._id)
+    const updatedAddress = await updateUserAddressService(req.body, addressId, req.user._id)
 
     res.status(200).json(
         new appResponse(200, 'Address Updated Successfully.', updatedAddress)
@@ -75,11 +76,8 @@ const updateUserAddress = asyncHandler(async(req, res) => {
 })
 
 const deleteUserAddress = asyncHandler(async(req, res) => {
-
     const { addressId } = req.params
-    const { userId } = req.user._id
-
-    const deletedAddress = await deleteUserAddressService(addressId, userId)
+    const deletedAddress = await deleteUserAddressService(addressId, req.user._id)
 
     res.status(200).json(
         new appResponse(200, 'address deleted', deletedAddress)
