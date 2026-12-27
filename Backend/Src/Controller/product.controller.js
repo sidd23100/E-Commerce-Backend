@@ -1,4 +1,4 @@
-import { addProductCategoryService, addProductService, addProductTypeService, allProductTypesServices, deleteProductCategoriesService, deleteProductTypeService, updateProductCategoryService, updateProductTypeService } from "../Services/product.services.js";
+import { addProductCategoryService, addProductService, addProductTypeService, allProductCategoriesService, allProductTypesServices, deleteProductCategoriesService, deleteProductTypeService, updateProductCategoryService, updateProductTypeService } from "../Services/product.services.js";
 import { appResponse } from "../utils/appResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
@@ -26,9 +26,11 @@ const addProductCategory = asyncHandler(async(req, res) => {
 })
 
 const getAllProductCategories = asyncHandler(async(req, res) => {
-    const categories = await allProductTypesServices()
+    const categories = await allProductCategoriesService()
 
-    res.status(200, 'fetch successfully...', categories)
+    res.status(200).json(
+        new appResponse(200, 'fetched successfully', categories)
+    )
 })
 
 const updateProductCategory = asyncHandler(async(req, res) => {

@@ -8,8 +8,8 @@ const addProductService = async(productDetails) => {
 
     const { name, description, image, size, colors, price, stockQuantity, category, type } = productDetails
 
-    const productCategory = await ProductCategory.findOne({ name : { '$eq' : category } })
-    const productType = await ProductType.findOne({ name : { '$eq' : type }})
+    const productCategory = await ProductCategory.findOne({ name : category  })
+    const productType = await ProductType.findOne({ name : type })
 
     if(!productCategory){
         throw new appError(400, 'category not found')
@@ -49,7 +49,7 @@ const addProductService = async(productDetails) => {
 const addProductCategoryService = async(categoryDetails) => {
     const { name, isActive } = categoryDetails
 
-    const existedCategory = await ProductCategory.findOne({ name : {'$eq' : name } })
+    const existedCategory = await ProductCategory.findOne({ name :  name })
 
     if(existedCategory){
         throw new appError(400, 'category already existed', existedCategory)
@@ -65,7 +65,7 @@ const addProductCategoryService = async(categoryDetails) => {
     return productCategory
 }
 
-const allProductCategories = async() => {
+const allProductCategoriesService = async() => {
     const categories = await ProductCategory.find()
 
     if(categories.length === 0){
@@ -79,7 +79,7 @@ const updateProductCategoryService = async(categoryDetails, categoryId) => {
     const { name, isActive } = categoryDetails
 
     const category = await ProductCategory.findOneAndUpdate(
-        { _id : { '$eq' : categoryId} },
+        { _id : categoryId },
         {
             $set : {
                 name,
@@ -88,7 +88,7 @@ const updateProductCategoryService = async(categoryDetails, categoryId) => {
         },
         {
             runValidator : true,
-            returnDocument : "after"
+            returnDocument : 'after'
         }
     )
 
@@ -96,11 +96,12 @@ const updateProductCategoryService = async(categoryDetails, categoryId) => {
         throw new appError(404, 'category not found')
     }
 
+    return category
 }
 
 const deleteProductCategoriesService = async(categoryId) => {
     const category = await ProductCategory.findOneAndDelete(
-        {_id : { '$eq' : categoryId}}
+        {_id : categoryId }
     )
 
     if(!category){
@@ -119,7 +120,7 @@ const deleteProductCategoriesService = async(categoryId) => {
 const addProductTypeService = async(typeDetails) => {
     const { name, isActive } = typeDetails
 
-    const existedType = await ProductType.findOne({ name : {'$eq' : name } })
+    const existedType = await ProductType.findOne({ name : name })
 
     if(existedType){
         throw new appError(400, 'type already existed', existedType)
@@ -148,16 +149,16 @@ const updateProductTypeService = async(typeDetails, typeId) => {
 
     const { name, isActive } = typeDetails
 
-    const prodductType = await ProductType.findOneAndupdate(
-        { _id : { '$eq' : typeId } },
+    const productType = await ProductType.findOneAndUpdate(
+        { _id : typeId},
         { 
             $set : {
-                name,
-                isActive
+                ...(name !== undefined && { name }),
+                ...(isActive !== undefined && { isActive })
             }
         },
         {
-            runValidator : true,
+            runValidators : true,
             returnDocument : "after"
         }
     )
@@ -165,11 +166,13 @@ const updateProductTypeService = async(typeDetails, typeId) => {
     if(!productType){
         throw new appError(404, 'Product Type not found')
     }
+
+    return productType
 }
 
 const deleteProductTypeService = async(typeId) => {
     const productType = await ProductType.findOneAndDelete(
-        { _id : { '$eq' : typeId }  }
+        { _id : typeId  }
     )
 
     if(!productType){
@@ -183,4 +186,4 @@ const deleteProductTypeService = async(typeId) => {
 
 // ========================= Product Types Service  Ends ================== //
 
-export { addProductService, addProductCategoryService, allProductTypesServices, updateProductCategoryService, deleteProductCategoriesService, addProductTypeService,allProductTypesServices, updateProductTypeService, deleteProductTypeService  }
+export { addProductService, addProductCategoryService, allProductCategoriesService, updateProductCategoryService, deleteProductCategoriesService, addProductTypeService,allProductTypesServices, updateProductTypeService, deleteProductTypeService  }
