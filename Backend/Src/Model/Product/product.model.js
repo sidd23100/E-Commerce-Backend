@@ -26,8 +26,9 @@ const productSchema = new mongoose.Schema(
             required : [true,'price is mandatory']
         },
         stockStatus : {
-            type : Boolean,
-            default : true
+           type : String,
+           enum : ['out_of_stock', 'in_stock'],
+           default : 'in_stock'
         },
         stockQuantity : {
             type : Number,
@@ -45,6 +46,11 @@ const productSchema = new mongoose.Schema(
             type : mongoose.Types.ObjectId,
             ref : "ProductType",
             required : true
+        },
+        status : {
+           type : String,
+           enum : ['active', 'inActive', 'out_of_stock', 'draft', 'discontinued', 'archived'],
+           default : 'draft'
         }
     }
 ,{ timestamps : true })
