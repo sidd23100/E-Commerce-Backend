@@ -1,7 +1,6 @@
 import { ProductCategory } from "../../Model/Product/category.model.js"
 import { appError } from "../../utils/appError.js"
 
-// =========================Product Categories Service  Ends ================== //
 
 const addProductCategoryService = async (categoryDetails) => {
     const { name, isActive } = categoryDetails

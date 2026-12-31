@@ -49,13 +49,14 @@ const productSchema = new mongoose.Schema(
         },
         status : {
            type : String,
-           enum : ['active', 'inActive', 'out_of_stock', 'draft', 'discontinued', 'archived'],
+           enum : ['active', 'inActive', 'draft', 'discontinued', 'archived'],
            default : 'draft'
         }
     }
 ,{ timestamps : true })
 
 
+productSchema.index({ status : 1})
 
 const Product = mongoose.model("Product", productSchema)
 export { Product }
